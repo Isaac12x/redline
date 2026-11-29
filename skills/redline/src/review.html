@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline</title>
+<style>body{margin:0;background:#e6e2d6;font:16px/1.5 "Avenir Next","Segoe UI",sans-serif}.done{display:grid;place-items:center;height:100vh;color:#555}</style>
+<body><div id="app"></div>
+<script type="module">
+const { mount } = await import('./core/surface.js');
+const markdown = await (await fetch('./doc')).text();
+const history = await (await fetch('./history')).json();
+const responses = await (await fetch('./responses')).json();
+mount(document.getElementById('app'), { markdown, history, responses, onSubmit: async (r) => {
+  const { segments, comments, overallNote, threads, responseIds } = r;
+  const response = await fetch('./submit', { method: 'POST', body: JSON.stringify({ segments, comments, overallNote, threads, responseIds }) });
+  if (response.ok) document.body.innerHTML = '<div class=done>Review sent. You can close this tab.</div>';
+}, onCancel: async () => {
+  const response = await fetch('./cancel', { method: 'POST' });
+  if (response.ok) document.body.innerHTML = '<div class=done>Cancelled. You can close this tab.</div>';
+} });
+</script>
