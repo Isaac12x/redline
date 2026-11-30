@@ -1,6 +1,7 @@
 ---
 name: redline
 description: Review this session's Responses (or a markdown file) inline in the browser, then act on each Redline. Usage /redline [file].
+license: Apache-2.0
 disable-model-invocation: true
 ---
 
