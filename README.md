@@ -16,9 +16,11 @@ Run `/redline` to review the current session's Responses, or `/redline path/to/f
 
 ## Connector Entry (claude.ai and ChatGPT)
 
-Redline also works as a remote MCP app. Add **https://redline-connector.ialbetsram.workers.dev/mcp** in the host's custom connector/app settings; choose **No authentication**. No account or server-side conversation storage is used. In Claude, open **Settings → Connectors → Your plugins → Add → Add custom connector**, then enter a name and the MCP server URL. In ChatGPT, open **Plugins → Add (+) → Add custom MCP server**, enter a unique name and the endpoint under **Server URL**, select **No authentication**, then choose **Create as a plugin**. After a Worker update, refresh the connector's tools in ChatGPT. Custom MCP access depends on your plan and workspace policy.
+Redline also works as a remote MCP app. In Claude, add **https://redline-connector.ialbetsram.workers.dev/mcp/claude** in **Settings → Connectors → Your plugins → Add → Add custom connector**. In ChatGPT, add **https://redline-connector.ialbetsram.workers.dev/mcp/chatgpt** in **Plugins → Add (+) → Add custom MCP server**, select **No authentication**, then choose **Create as a plugin**. No account or server-side conversation storage is used. After a Worker update, refresh the connector's tools in ChatGPT. Custom MCP access depends on your plan and workspace policy. The legacy **https://redline-connector.ialbetsram.workers.dev/mcp** URL remains an alias for Claude.
 
 Ask the model to redline its response. It opens the Review inline; Submit sends the CriticMarkup edit Payload as your next message, and the agent uses it to produce one cohesive rewritten Response. If the host refuses, Redline copies the Payload so you can paste it. For another Round, ask the model to redline its revised response and pass the Resolved notes from the previous Payload as `history`.
+
+Use **⋯ → Export** to save a Markdown Payload or Word document, or print the redline view to PDF. Export does not Submit or close the Review. The available save method depends on the Entry and host; see the [Export guide](../docs/spec-export.md) and [manual checklist](../docs/export-manual-checklist.md).
 
 ### Deploy the connector
 
@@ -29,7 +31,7 @@ node connector/build.js
 npx wrangler deploy --config connector/wrangler.jsonc
 ```
 
-Use the Worker URL shown by Wrangler as the custom MCP endpoint. The manual verification checklist is in `docs/connector-manual-checklist.md` in the source checkout.
+The host endpoints are `/mcp/claude` and `/mcp/chatgpt`; the old `/mcp` URL remains a Claude alias. After ChatGPT issues a domain challenge token, configure it with `npx wrangler secret put OPENAI_APPS_CHALLENGE --config connector/wrangler.jsonc`, then deploy again. The challenge route returns 404 until that secret is set. Build the ChatGPT plugin ZIP with `npm run plugin:chatgpt:build` (requires Python 3); the output goes under ignored `dist/`. The manual verification and submission checklist is in `docs/connector-manual-checklist.md` in the source checkout.
 
 The Chrome Extension remains available as an alternative Entry. In a source checkout, run `npm ci` and `node extension/build.js`, then open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the `extension/` folder. Its buttons open the review in the chat page; on unsupported sites, select text and use the toolbar button to open a separate review tab.
 

@@ -12,7 +12,7 @@ disable-model-invocation: true
    For phone review, set `REDLINE_BIND_ADDRESS` to the computer's reachable address; the CLI prints a token URL and exits after 30 minutes idle. Set `REDLINE_TIMEOUT` to change that idle limit in milliseconds.
 3. Run `node <skill base directory>/bin/redline.js wait <id>` via Bash. If the Host limits shell calls, pass `--timeout <ms>` below that limit. On exit 3 or a Host timeout, repeat the wait with the same id.
 4. Read stdout:
-   - Payload: the markdown with each Redline inlined as CriticMarkup; the first line is the legend. Continue to step 5.
+   - Payload: the markdown with each Redline inlined as CriticMarkup; the first line is the legend. A `[reply]` comment after another comment adds a Reply in order; `[reply to resolved, Round N: "…"]` answers a note that remains Resolved. Continue to step 5.
    - `CANCELLED`: say so and stop.
    - `NO_CHANGES`: say so and stop.
    - Exit 2: no Response found; ask the user for a file.
