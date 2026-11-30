@@ -17,6 +17,7 @@ disable-model-invocation: true
    - Exit 2: no Response found; ask the user for a file.
    - Exit 1: remote review timed out; report the timeout and stop.
 5. Address every Redline at its Anchor, applying it to the file if one was given, else to the selected Responses, then present the revised result. A comment is an instruction about its highlighted text, not text to insert.
+   If the Payload contains carries, return one cohesive rewritten Response integrating each carried point at its target.
 6. Treat the `Unanchored:` list and any trailing note as general feedback and apply it across the whole document.
 
 Done when each Redline, each Unanchored entry, and the note are reflected in the revision. The user may run `/redline` again on the result for another Review.
