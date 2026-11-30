@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // bin/redline.js
-import { accessSync, constants, mkdirSync as mkdirSync3, chmodSync as chmodSync2, rmSync as rmSync2, statSync as statSync2 } from "node:fs";
+import { accessSync, constants, mkdirSync as mkdirSync3, chmodSync as chmodSync2, rmSync as rmSync2, statSync as statSync3 } from "node:fs";
 import { spawn as spawn2 } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { resolve as resolve3, dirname as dirname2 } from "node:path";
@@ -237,7 +237,7 @@ async function waitForReview(files, timeout) {
 
 // src/review-server.js
 import { createServer } from "node:http";
-import { readFileSync as readFileSync4 } from "node:fs";
+import { readFileSync as readFileSync4, readdirSync as readdirSync2, statSync as statSync2 } from "node:fs";
 
 // assets:assets
 var m = { "review.html": `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline</title>
@@ -273,7 +273,7 @@ var asset = (n) => {
 import { spawn } from "node:child_process";
 import { domainToASCII } from "node:url";
 import { randomBytes as randomBytes2 } from "node:crypto";
-import { basename as basename2, resolve as resolve2 } from "node:path";
+import { basename as basename2, join as join4, resolve as resolve2 } from "node:path";
 
 // src/transcript.js
 import { readFileSync as readFileSync2, readdirSync, statSync, realpathSync } from "node:fs";
@@ -890,7 +890,22 @@ function mergeHistory(prev, notes = [], threads = [], currentRound = nextRound(p
 // src/review-server.js
 var CORE_MODULES = /* @__PURE__ */ new Set(["render.js", "surface.js", "serialize.js", "anchor.js", "track.js", "draft.js", "export.js", "resolved.js", "resolved-notes.js"]);
 var reviewPage = asset("review.html");
+function dirResponses(dir) {
+  const files = readdirSync2(dir).filter((n) => n.endsWith(".md") && !n.startsWith(".")).map((n) => join4(dir, n)).filter((f) => {
+    try {
+      return statSync2(f).isFile();
+    } catch {
+      return false;
+    }
+  }).map((f) => ({ f, m: statSync2(f).mtimeMs })).sort((a, b) => a.m - b.m || (a.f < b.f ? -1 : 1));
+  if (!files.length) throw new Error("no .md files");
+  return files.map(({ f }, i) => responseFromText({ id: f, text: readFileSync4(f, "utf8") }, i));
+}
 function sourceFor(file, agentHost, home2) {
+  if (file && statSync2(file).isDirectory()) {
+    const responses2 = dirResponses(file);
+    return { responses: responses2, markdown: responses2.at(-1).text, key: resolve2(file) };
+  }
   const session = file ? null : readResponseSession(agentHost, process.cwd(), home2);
   const responses = session?.responses ?? [];
   return {
@@ -1105,7 +1120,7 @@ function checkFile(file, fail = exitWithError) {
   if (!file) return;
   try {
     accessSync(file, constants.R_OK);
-    if (!statSync2(file).isFile()) throw new Error("not a file");
+    statSync3(file);
   } catch {
     fail(`redline: cannot read ${file}`, 2);
   }
