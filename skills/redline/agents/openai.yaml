@@ -1,0 +1,3 @@
+interface:
+  display_name: "Redline"
+  short_description: "redline any text output and send the composition back to your chat provider"
